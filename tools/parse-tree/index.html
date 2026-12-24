@@ -192,6 +192,7 @@
 	  <button class="primary" id="renderBtn">Render</button>
 	  <button id="clearBtn">Clear</button>
 	  <button id="loadExampleBtn">Load example</button>
+	  <button id="prettyPrintBtn">Pretty print</button>
 	</div>
 
 	<div class="row" role="group" aria-label="Export actions">
@@ -375,6 +376,33 @@
 	  return lines.join("\n");
       }
 
+      function prettyPrintTree(root){
+	  // Lay the tree out LISP style: a node whose subtree is shallow (children that are
+	  // leaves or single-token nodes) stays on one line if it fits; any other node puts
+	  // each child on its own line, indented two spaces, with the closing brackets
+	  // gathered at the end of the last child.
+	  const MAX_WIDTH=72;
+	  const INDENT="  ";
+
+	  function flat(node){
+	      if(node.terminal) return node.label;
+	      if(node.children.length===0) return `(${node.label})`;
+	      return `(${node.label} ${node.children.map(flat).join(" ")})`;
+	  }
+	  function isShallow(node){
+	      return node.children.every(c => c.terminal || c.children.every(g => g.terminal));
+	  }
+	  function format(node, depth){
+	      const line=flat(node);
+	      if(node.terminal || node.children.length===0) return line;
+	      if(isShallow(node) && depth*INDENT.length + line.length <= MAX_WIDTH) return line;
+	      const childIndent=INDENT.repeat(depth+1);
+	      const parts=node.children.map(c => childIndent + format(c, depth+1));
+	      return `(${node.label}\n${parts.join("\n")})`;
+	  }
+	  return format(root, 0);
+      }
+
       function escapeXml(s){
 	  return s.replace(/[<>&'"]/g, ch => ({ "<":"&lt;", ">":"&gt;", "&":"&amp;", "'":"&apos;", '"':"&quot;" }[ch]));
       }
@@ -536,6 +564,7 @@
       const renderBtn=document.getElementById("renderBtn");
       const clearBtn=document.getElementById("clearBtn");
       const loadExampleBtn=document.getElementById("loadExampleBtn");
+      const prettyPrintBtn=document.getElementById("prettyPrintBtn");
       const statusEl=document.getElementById("status");
       const svgHost=document.getElementById("svgHost");
       const textAltEl=document.getElementById("textAlt");
@@ -585,6 +614,20 @@
       loadExampleBtn.addEventListener("click", ()=>{
 	  inputEl.value='(S\n  (NP (A the) (N dog))\n  (VP (V loves) (NP (A the) (N cat))))';
 	  setStatusOk("Example loaded. Select “Render”.");
+	  inputEl.focus();
+      });
+
+      prettyPrintBtn.addEventListener("click", ()=>{
+	  const raw=inputEl.value.trim();
+	  if(!raw){ setStatusErr("Please enter a parse tree first."); inputEl.focus(); return; }
+	  try{
+	      const root=parseBracket(raw);
+	      inputEl.value=prettyPrintTree(root);
+	      setStatusOk("Input pretty printed.");
+	  }catch(e){
+	      if(e instanceof ParseError) setStatusErr(`Parse error: ${e.message}`);
+	      else setStatusErr(`Error: ${e.message || String(e)}`);
+	  }
 	  inputEl.focus();
       });
 
