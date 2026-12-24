@@ -197,6 +197,7 @@
 	<div class="row" role="group" aria-label="Export actions">
 	  <button id="downloadSvgBtn" disabled>Download SVG</button>
 	  <button id="downloadPngBtn" disabled>Download PNG</button>
+	  <button id="downloadDrawioBtn" disabled>Download draw.io</button>
 	</div>
 
 	<div id="status" class="status" aria-live="polite" aria-atomic="true"></div>
@@ -427,6 +428,58 @@
       }
 
 
+      function buildDrawioXml(root){
+	  // An uncompressed draw.io (diagrams.net) file: one vertex per node, placed where the
+	  // SVG rendering puts it, and one plain edge per parent-child link, so the diagram
+	  // can be edited further in draw.io. It always uses the default theme's colours,
+	  // whichever theme is on screen, so exports look the same for everyone.
+	  const {NODE_W,NODE_H}=computeLayout(root);
+	  const TERM_R=Math.max(18, Math.min(26, NODE_H/2+4));
+	  const ntFill="#e8f0fe", ntStroke="#174ea6";
+	  const tFill="#fff4e5", tStroke="#b06000";
+	  const line="#222222", fg="#111111";
+	  const font="fontFamily=Helvetica;fontSize=14;fontColor="+fg+";";
+
+	  const cells=[];
+	  let nextId=2;
+	  (function walk(node, parentId){
+	      const id="n"+(nextId++);
+	      const term=isTerminalNode(node);
+	      let style, x, y, w, h;
+	      if(term){
+		  style="ellipse;aspect=fixed;whiteSpace=wrap;html=1;strokeWidth=2;fillColor="+tFill+";strokeColor="+tStroke+";"+font;
+		  w=TERM_R*2; h=TERM_R*2; x=node.x-TERM_R; y=node.y-TERM_R;
+	      }else{
+		  style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;strokeWidth=2;fillColor="+ntFill+";strokeColor="+ntStroke+";"+font;
+		  w=NODE_W; h=NODE_H; x=node.x-NODE_W/2; y=node.y-NODE_H/2;
+	      }
+	      cells.push(`    <mxCell id="${id}" value="${escapeXml(node.label)}" style="${style}" vertex="1" parent="1">
+      <mxGeometry x="${x}" y="${y}" width="${w}" height="${h}" as="geometry"/>
+    </mxCell>`);
+	      if(parentId){
+		  const edgeStyle="endArrow=none;html=1;rounded=0;strokeWidth=2;strokeColor="+line+";exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;";
+		  cells.push(`    <mxCell id="e${id}" style="${edgeStyle}" edge="1" parent="1" source="${parentId}" target="${id}">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>`);
+	      }
+	      for(const c of node.children) walk(c, id);
+	  })(root, null);
+
+	  return `<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="parse-tree-viewer" type="device">
+  <diagram name="Parse tree" id="parse-tree">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+${cells.join("\n")}
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+`;
+      }
+
       function getInlinedSvgString(){
 	  // Build an export-safe SVG by cloning the on-screen SVG and inlining computed styles.
 	  const liveSvg = document.querySelector("#svgHost svg");
@@ -541,8 +594,10 @@
       const textAltEl=document.getElementById("textAlt");
       const downloadSvgBtn=document.getElementById("downloadSvgBtn");
       const downloadPngBtn=document.getElementById("downloadPngBtn");
+      const downloadDrawioBtn=document.getElementById("downloadDrawioBtn");
 
       let lastSvg=null;
+      let lastRoot=null;
 
       function setStatusOk(msg){statusEl.className="status ok";statusEl.textContent=msg;}
       function setStatusErr(msg){statusEl.className="status err";statusEl.textContent=msg;}
@@ -554,6 +609,7 @@
 	  textAltEl.textContent=outline;
 	  downloadSvgBtn.disabled=false;
 	  downloadPngBtn.disabled=false;
+	  downloadDrawioBtn.disabled=false;
       }
 
       renderBtn.addEventListener("click", ()=>{
@@ -563,6 +619,7 @@
 	      const root=parseBracket(raw);
 	      const svg=renderSvg(root);
 	      const outline=buildTreeOutline(root);
+	      lastRoot=root;
 	      setRendered(svg, outline);
 	      setStatusOk("Rendered successfully.");
 	  }catch(e){
@@ -576,8 +633,10 @@
 	  svgHost.innerHTML='<p class="hint" id="emptyHint">Nothing rendered yet. Enter a tree and select “Render”.</p>';
 	  textAltEl.textContent="(no output)";
 	  lastSvg=null;
+	  lastRoot=null;
 	  downloadSvgBtn.disabled=true;
 	  downloadPngBtn.disabled=true;
+	  downloadDrawioBtn.disabled=true;
 	  setStatusNeutral("");
 	  inputEl.focus();
       });
@@ -604,6 +663,12 @@
 	      setStatusErr(e.message || "Could not export PNG.");
 	  }
       });
+      downloadDrawioBtn.addEventListener("click", ()=>{
+	  if(!lastRoot){ setStatusErr("Nothing to download."); return; }
+	  downloadText("parse-tree.drawio", buildDrawioXml(lastRoot), "application/xml");
+	  setStatusOk("draw.io file downloaded.");
+      });
+
       // initialize with example
       loadExampleBtn.click();
     </script>
