@@ -22,6 +22,8 @@
 	  --bg:#fff; --fg:#111; --muted:#444; --border:#b8b8b8; --focus:#0b57d0;
 	  --nt-fill:#e8f0fe; --t-fill:#fff4e5; --nt-stroke:#174ea6; --t-stroke:#b06000;
 	  --line:#222; --error:#b00020; --ok:#0b6b0b;
+	  --surface:#fff; --surface-2:#f7f7f7; --surface-3:#fbfbfb; --surface-hover:#efefef;
+	  --primary-fill:#e8f0fe; --primary-border:#c7d2fe; --primary-hover:#dbeafe;
       }
       
       /* Theme variants (set on <html data-theme="...">). */
@@ -60,22 +62,27 @@
       }
 
       html[data-theme="dark"]{
+	  /* Black boxes with white outlines; all text at least 4.5:1 against black. */
 	  --bg:#0b0f19;
-	  --fg:#e5e7eb;
-	  --muted:#b6c0d1;
-	  --border:#2b3548;
+	  --fg:#ffffff;
+	  --muted:#d1d5db;
+	  --border:#ffffff;
 	  --focus:#ffbf47;
 
-	  --nt-fill:#111a2e;
-	  --t-fill:#1b1520;
-	  --nt-stroke:#7aa2ff;
-	  --t-stroke:#f3a35c;
+	  --nt-fill:#000000;
+	  --t-fill:#000000;
+	  --nt-stroke:#ffffff;
+	  --t-stroke:#ffffff;
 
-	  --line:#d1d5db;
-	  --error:#ff6b6b;
+	  --line:#ffffff;
+	  --error:#ff8a8a;
 	  --ok:#7ee787;
+
+	  --surface:#000000; --surface-2:#000000; --surface-3:#000000; --surface-hover:#1f2937;
+	  --primary-fill:#000000; --primary-border:#ffffff; --primary-hover:#1f2937;
       }
 
+      html[data-theme="dark"] a{color:#8ab4ff}
       body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg);line-height:1.4}
       header,main,footer{max-width:1100px;margin:0 auto;padding:16px}
       h1{margin:0 0 6px 0;font-size:1.25rem}
@@ -101,29 +108,26 @@
       }
       .themeCtl select{
 	  border:1px solid var(--border);
-	  background:#fff;
+	  background:var(--surface);
 	  color:var(--fg);
 	  border-radius:10px;
 	  padding:6px 10px;
 	  font:inherit;
       }
-      html[data-theme="dark"] .themeCtl select{
-	  background:#0f1626;
-      }
       .skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
       .skip:focus{left:16px;top:16px;width:auto;height:auto;padding:10px 12px;background:#000;color:#fff;border-radius:10px;z-index:9999}
       .grid{display:grid;grid-template-columns:1fr;gap:16px}
       @media(min-width:900px){.grid{grid-template-columns:420px 1fr;align-items:start}}
-      .card{border:1px solid var(--border);border-radius:12px;padding:12px;background:#fff}
+      .card{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface)}
       label{display:block;font-weight:600;margin-bottom:6px}
-      textarea{width:100%;min-height:240px;resize:vertical;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:14px;border-radius:8px;border:1px solid var(--border);color:var(--fg)}
+      textarea{width:100%;min-height:240px;resize:vertical;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:14px;border-radius:8px;border:1px solid var(--border);color:var(--fg);background:var(--surface)}
       textarea:focus,button:focus,details summary:focus{outline:3px solid color-mix(in oklab,var(--focus),white 70%);outline-offset:2px}
       .hint{margin-top:6px;color:var(--muted);font-size:.95rem}
       .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-      button{appearance:none;border:1px solid var(--border);background:#f7f7f7;padding:8px 12px;border-radius:10px;cursor:pointer;color:var(--fg);font-weight:600}
-      button:hover{background:#efefef}
-      button.primary{background:#e8f0fe;border-color:#c7d2fe}
-      button.primary:hover{background:#dbeafe}
+      button{appearance:none;border:1px solid var(--border);background:var(--surface-2);padding:8px 12px;border-radius:10px;cursor:pointer;color:var(--fg);font-weight:600}
+      button:hover{background:var(--surface-hover)}
+      button.primary{background:var(--primary-fill);border-color:var(--primary-border)}
+      button.primary:hover{background:var(--primary-hover)}
       button[disabled]{opacity:.6;cursor:not-allowed}
       .status{margin-top:10px;font-weight:600}
       .status.ok{color:var(--ok)} .status.err{color:var(--error)}
@@ -131,11 +135,11 @@
       .outputHeader{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
       .outputHeader h2{margin:0;font-size:1.1rem}
       .legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.95rem}
-      .badge{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;border:1px solid var(--border);background:#fafafa}
+      .badge{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;border:1px solid var(--border);background:var(--surface-3)}
       .shape{display:inline-block;width:14px;height:14px;border:2px solid currentColor;background:transparent}
       .shape.nt{border-radius:3px} .shape.t{border-radius:999px}
-      .svgWrap{border:1px solid var(--border);border-radius:12px;padding:8px;background:#fff;overflow:auto;max-height:520px}
-      pre{margin:0;padding:10px;border:1px solid var(--border);border-radius:12px;background:#fbfbfb;overflow:auto;max-height:320px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:13px}
+      .svgWrap{border:1px solid var(--border);border-radius:12px;padding:8px;background:var(--surface);overflow:auto;max-height:520px}
+      pre{margin:0;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface-3);overflow:auto;max-height:320px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:13px}
       footer{color:var(--muted);font-size:.95rem;padding-bottom:26px}
     </style>
   </head>
@@ -464,6 +468,15 @@
 	      copyStyle(liveEls[i], cloneEls[i]);
 	  }
 	  
+	  // Give the export the theme's box background, so white outlines in the dark theme stay visible.
+	  const bgRect = document.createElementNS("http://www.w3.org/2000/svg","rect");
+	  bgRect.setAttribute("x","0"); bgRect.setAttribute("y","0");
+	  bgRect.setAttribute("width","100%"); bgRect.setAttribute("height","100%");
+	  bgRect.setAttribute("fill", exportBackground());
+	  const firstDefs = clone.querySelector("defs");
+	  if(firstDefs && firstDefs.nextSibling) clone.insertBefore(bgRect, firstDefs.nextSibling);
+	  else clone.insertBefore(bgRect, clone.firstChild);
+
 	  // Remove any embedded <style> that references CSS variables; the clone is now self-styled.
 	  const defs = clone.querySelector("defs");
 	  if(defs){
@@ -474,6 +487,12 @@
 	  // Serialize
 	  const serializer = new XMLSerializer();
 	  return serializer.serializeToString(clone);
+      }
+
+      function exportBackground(){
+	  // The current theme's box background (the colour behind the on-screen tree).
+	  const v = getComputedStyle(document.documentElement).getPropertyValue("--surface").trim();
+	  return v || "#ffffff";
       }
 
       function downloadText(filename,text,mime){
@@ -519,7 +538,7 @@
 	  canvas.height = (h && h > 0) ? Math.ceil(h) : (img.height||800);
 
 	  const ctx=canvas.getContext("2d");
-	  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+	  ctx.fillStyle=exportBackground(); ctx.fillRect(0,0,canvas.width,canvas.height);
 	  ctx.drawImage(img,0,0);
 
 	  URL.revokeObjectURL(url);
